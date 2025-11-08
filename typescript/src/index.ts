@@ -1,11 +1,28 @@
+export class Grid {
+  width: number;
+  height: number;
+
+  constructor(width: number, height: number) {
+    this.width = width;
+    this.height = height;
+  }
+}
+
 type Orientation = "n" | "e" | "w" | "s";
 
 export class Rover {
   x: number = 0;
   y: number = 0;
   compass: Orientation = "n";
+  grid: Grid;
 
-  constructor(x: number = 0, y: number = 0, compass: Orientation = "n") {
+  constructor(
+    grid: Grid,
+    x: number = 0,
+    y: number = 0,
+    compass: Orientation = "n",
+  ) {
+    this.grid = grid;
     this.x = x;
     this.y = y;
     this.compass = compass;
@@ -34,6 +51,13 @@ export class Rover {
         this.x -= increment;
         break;
     }
+
+    this.handleEdges();
+  };
+
+  private handleEdges = () => {
+    this.x = (this.x + this.grid.width) % this.grid.width;
+    this.y = (this.y + this.grid.height) % this.grid.height;
   };
 
   private handleCommand = (command: string) => {
