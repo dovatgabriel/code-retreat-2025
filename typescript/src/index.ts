@@ -50,29 +50,30 @@ export class Rover {
 
   private move = (command: "f" | "b"): boolean => {
     const increment = command === "f" ? 1 : -1;
-    const origin = { ...this.position };
+    const next = { ...this.position };
 
     switch (this.compass) {
       case "n":
-        this.position.y += increment;
+        next.y += increment;
         break;
       case "s":
-        this.position.y -= increment;
+        next.y -= increment;
         break;
       case "e":
-        this.position.x += increment;
+        next.x += increment;
         break;
       case "w":
-        this.position.x -= increment;
+        next.x -= increment;
         break;
     }
 
-    this.handleEdges();
+    this.handleEdges(next);
 
-    if (this.isOccupied(this.position)) {
-      this.position = origin;
+    if (this.isOccupied(next)) {
       return false;
     }
+
+    this.position = next;
 
     return true;
   };
@@ -82,9 +83,9 @@ export class Rover {
       (obstacle) => position.x === obstacle.x && position.y === obstacle.y,
     );
 
-  private handleEdges = () => {
-    this.position.x = (this.position.x + this.grid.width) % this.grid.width;
-    this.position.y = (this.position.y + this.grid.height) % this.grid.height;
+  private handleEdges = (point: Point) => {
+    point.x = (point.x + this.grid.width) % this.grid.width;
+    point.y = (point.y + this.grid.height) % this.grid.height;
   };
 
   private handleCommand = (command: string) => {
