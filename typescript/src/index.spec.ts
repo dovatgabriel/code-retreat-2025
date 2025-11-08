@@ -1,4 +1,4 @@
-import { Grid, Rover } from ".";
+import { Grid, Point, Rover } from ".";
 
 describe("Rover", () => {
   const defaultGrid = new Grid(2, 2);
@@ -8,8 +8,8 @@ describe("Rover", () => {
     const rover = new Rover(defaultGrid);
 
     // When / Then
-    expect(rover.x).toBe(0);
-    expect(rover.y).toBe(0);
+    expect(rover.position.x).toBe(0);
+    expect(rover.position.y).toBe(0);
     expect(rover.compass).toBe("n");
   });
 
@@ -18,18 +18,18 @@ describe("Rover", () => {
 
     rover.execute("f");
 
-    expect(rover.x).toEqual(0);
-    expect(rover.y).toBe(1);
+    expect(rover.position.x).toEqual(0);
+    expect(rover.position.y).toBe(1);
     expect(rover.compass).toBe("n");
   });
 
   it("should decrease y by one when going backward and facing north", () => {
-    const rover = new Rover(defaultGrid, 1, 1);
+    const rover = new Rover(defaultGrid, new Point(1, 1));
 
     rover.execute("b");
 
-    expect(rover.x).toBe(1);
-    expect(rover.y).toBe(0);
+    expect(rover.position.x).toBe(1);
+    expect(rover.position.y).toBe(0);
     expect(rover.compass).toBe("n");
   });
 
@@ -46,22 +46,22 @@ describe("Rover", () => {
   });
 
   it("should be in starting position when moving forward and backward", () => {
-    const rover = new Rover(new Grid(2, 2), 0, 1);
+    const rover = new Rover(new Grid(2, 2), new Point(0, 1));
 
     rover.execute("fb");
 
-    expect(rover.x).toEqual(0);
-    expect(rover.y).toBe(1);
+    expect(rover.position.x).toEqual(0);
+    expect(rover.position.y).toBe(1);
     expect(rover.compass).toBe("n");
   });
 
   it("should decrease x by one when going backward and facing east", () => {
-    const rover = new Rover(defaultGrid, 1, 1);
+    const rover = new Rover(defaultGrid, new Point(1, 1));
 
     rover.execute("eb");
 
-    expect(rover.x).toBe(0);
-    expect(rover.y).toBe(1);
+    expect(rover.position.x).toBe(0);
+    expect(rover.position.y).toBe(1);
     expect(rover.compass).toBe("e");
   });
 
@@ -70,41 +70,57 @@ describe("Rover", () => {
 
     rover.execute("ef");
 
-    expect(rover.x).toBe(1);
-    expect(rover.y).toBe(0);
+    expect(rover.position.x).toBe(1);
+    expect(rover.position.y).toBe(0);
     expect(rover.compass).toBe("e");
   });
 
   describe("Grid", () => {
     it("should move on first column when moving after last column", () => {
-      const rover = new Rover(new Grid(2, 2), 1, 0, "e");
+      const rover = new Rover(new Grid(2, 2), new Point(1, 0), "e");
 
       rover.execute("f");
 
-      expect(rover.x).toBe(0);
+      expect(rover.position.x).toBe(0);
     });
 
     it("should move on last column when moving before first column", () => {
-      const rover = new Rover(new Grid(2, 2), 0, 0, "e");
+      const rover = new Rover(new Grid(2, 2), new Point(0, 0), "e");
 
       rover.execute("b");
 
-      expect(rover.x).toBe(1);
+      expect(rover.position.x).toBe(1);
     });
+
     it("should move on first row when moving after last row", () => {
-      const rover = new Rover(new Grid(2, 2), 0, 1, "n");
+      const rover = new Rover(new Grid(2, 2), new Point(0, 1), "n");
 
       rover.execute("f");
 
-      expect(rover.y).toBe(0);
+      expect(rover.position.y).toBe(0);
     });
 
     it("should move on last row when moving before first row", () => {
-      const rover = new Rover(new Grid(2, 2), 0, 0, "n");
+      const rover = new Rover(new Grid(2, 2), new Point(0, 0), "n");
 
       rover.execute("b");
 
-      expect(rover.y).toBe(1);
+      expect(rover.position.y).toBe(1);
+    });
+  });
+
+  describe("Obstacles", () => {
+    it("should stop when hitting an obstacle", () => {
+      const obstacle = new Point(2, 2);
+      const grid = new Grid(3, 3, [obstacle]);
+      const rover = new Rover(grid);
+
+      const succeeded = rover.execute("febnfwf");
+
+      expect(succeeded).toBe(false);
+      expect(rover.position.x).toBe(2);
+      expect(rover.position.y).toBe(1);
+      expect(rover.compass).toBe("n");
     });
   });
 });

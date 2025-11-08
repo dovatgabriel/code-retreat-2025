@@ -1,63 +1,90 @@
+export class Point {
+  x: number;
+  y: number;
+
+  constructor(x: number, y: number) {
+    this.x = x;
+    this.y = y;
+  }
+}
+
 export class Grid {
   width: number;
   height: number;
 
-  constructor(width: number, height: number) {
+  obstacles: Point[];
+
+  constructor(width: number, height: number, obstacles: Point[] = []) {
     this.width = width;
     this.height = height;
+    this.obstacles = obstacles;
   }
 }
 
 type Orientation = "n" | "e" | "w" | "s";
 
 export class Rover {
-  x: number = 0;
-  y: number = 0;
+  position: Point;
   compass: Orientation = "n";
   grid: Grid;
 
   constructor(
     grid: Grid,
-    x: number = 0,
-    y: number = 0,
+    position: Point = new Point(0, 0),
     compass: Orientation = "n",
   ) {
     this.grid = grid;
-    this.x = x;
-    this.y = y;
+    this.position = position;
     this.compass = compass;
   }
 
   public execute = (commands: string) => {
     for (const command of commands) {
-      this.handleCommand(command);
+      if (!this.handleCommand(command)) {
+        return false;
+      }
     }
+
+    return true;
   };
 
-  private move = (command: "f" | "b") => {
+  private move = (command: "f" | "b"): boolean => {
     const increment = command === "f" ? 1 : -1;
+    const origin = { ...this.position };
 
     switch (this.compass) {
       case "n":
-        this.y += increment;
+        this.position.y += increment;
         break;
       case "s":
-        this.y -= increment;
+        this.position.y -= increment;
         break;
       case "e":
-        this.x += increment;
+        this.position.x += increment;
         break;
       case "w":
-        this.x -= increment;
+        this.position.x -= increment;
         break;
     }
 
     this.handleEdges();
+
+    if (this.isOccupied(this.position)) {
+      this.position = origin;
+      return false;
+    }
+
+    return true;
   };
 
+  private isOccupied = (position: Point): boolean =>
+    this.grid.obstacles.some(
+      (obstacle) => position.x === obstacle.x && position.y === obstacle.y,
+    );
+
   private handleEdges = () => {
-    this.x = (this.x + this.grid.width) % this.grid.width;
-    this.y = (this.y + this.grid.height) % this.grid.height;
+    this.position.x = (this.position.x + this.grid.width) % this.grid.width;
+    this.position.y = (this.position.y + this.grid.height) % this.grid.height;
   };
 
   private handleCommand = (command: string) => {
@@ -70,8 +97,9 @@ export class Rover {
         break;
       case "f":
       case "b":
-        this.move(command);
-        break;
+        return this.move(command);
     }
+
+    return true;
   };
 }
